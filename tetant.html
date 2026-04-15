@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tenant Portal | REMS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+
+<body class="bg-gradient-to-br from-[#1A1E2C] to-[#0A0D14] text-gray-100 min-h-screen relative overflow-x-hidden">
+
+    <!-- Background Bokeh Bubbles -->
+    <div class="fixed inset-0 overflow-hidden -z-10 pointer-events-none mix-blend-screen">
+        <div class="absolute top-10 left-10 w-96 h-96 bg-blue-500/20 rounded-full filter blur-[100px] animate-pulse"
+            style="animation-duration: 6s;"></div>
+        <div class="absolute bottom-20 right-20 w-[30rem] h-[30rem] bg-indigo-400/20 rounded-full filter blur-[120px] animate-pulse"
+            style="animation-duration: 8s;"></div>
+        <div class="absolute top-1/2 left-1/3 w-80 h-80 bg-white/10 rounded-full filter blur-[110px] animate-pulse"
+            style="animation-duration: 7s;"></div>
+        <div class="absolute -top-20 right-1/4 w-[40rem] h-[40rem] bg-blue-600/15 rounded-full filter blur-[130px] animate-pulse"
+            style="animation-duration: 10s;"></div>
+    </div>
+
+    <div class="max-w-4xl mx-auto">
+        <div
+            class="bg-[#1A1E2C]/60 backdrop-blur-3xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.5)] rounded-3xl shadow-xl p-8 mb-8 border-t-8 border-blue-600">
+            <h1 id="welcome-user" class="text-3xl font-black text-gray-100 drop-shadow-sm">Welcome</h1>
+            <p class="text-gray-400">Manage your stay and report issues below.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div
+                class="bg-[#1A1E2C]/60 backdrop-blur-3xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.5)] p-8 rounded-3xl shadow-lg">
+                <h3 class="text-xl font-bold mb-6">Report an Issue</h3>
+                <form id="maintenance-form" class="space-y-4">
+                    <input type="text" id="issue-title" placeholder="What needs fixing?"
+                        class="w-full p-4 bg-transparent rounded-xl outline-none border" required>
+                    <select id="issue-priority" class="w-full p-4 bg-transparent rounded-xl outline-none border">
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High (Urgent)</option>
+                    </select>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold">Send
+                        Request</button>
+                </form>
+            </div>
+
+            <div class="bg-blue-900 text-white p-8 rounded-3xl shadow-lg flex flex-col justify-center">
+                <p class="text-blue-300 font-bold uppercase text-xs tracking-widest mb-2">Current Monthly Rent</p>
+                <h2 id="tenant-rent" class="text-5xl font-black mb-4">₹0</h2>
+                <button
+                    class="bg-[#1A1E2C]/60 backdrop-blur-3xl border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.5)] text-blue-900 px-6 py-2 rounded-lg font-bold w-max">Pay
+                    Online</button>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>

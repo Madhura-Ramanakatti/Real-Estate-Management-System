@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Property | ModernEstates AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .glass-container {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        input:focus,
+        select:focus {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+        }
+
+        .ai-pulse {
+            animation: pulse-blue 2s infinite;
+        }
+
+        @keyframes pulse-blue {
+            0% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+            }
+        }
+    </style>
+</head>
+
+<body
+    class="bg-[#0A0D14] text-gray-100 min-h-screen relative flex items-center justify-center py-12 px-4 overflow-x-hidden">
+
+    <div class="fixed inset-0 overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-0 left-1/4 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px] animate-pulse">
+        </div>
+        <div
+            class="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[140px] animate-pulse">
+        </div>
+    </div>
+
+    <a href="dashboard.html"
+        class="absolute top-8 left-8 glass-container px-6 py-2 rounded-full font-bold text-sm flex items-center gap-2 hover:bg-white/10 transition-all z-50">
+        <i class="fas fa-arrow-left"></i> Dashboard
+    </a>
+
+    <div class="w-full max-w-2xl glass-container rounded-[2.5rem] p-8 md:p-12 shadow-2xl relative z-10" data-tilt>
+        <div class="text-center mb-10">
+            <h2 class="text-4xl font-black tracking-tighter mb-2 italic">LIST <span
+                    class="text-blue-500">PROPERTY</span></h2>
+            <p class="text-gray-400 font-medium tracking-wide">Powered by Real-Time Market Intelligence</p>
+        </div>
+
+        <form id="propertyForm" class="space-y-6">
+            <div class="relative">
+                <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-blue-400 mb-2 ml-1">Market
+                    Category</label>
+                <select id="type"
+                    class="w-full p-4 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-blue-500 transition-all appearance-none cursor-pointer font-bold">
+                    <option value="buy" class="bg-[#0A0D14]">For Sale (Direct Purchase)</option>
+                    <option value="rent" class="bg-[#0A0D14]">For Rent (Lease)</option>
+                </select>
+                <i class="fas fa-chevron-down absolute right-5 top-[2.8rem] text-gray-500"></i>
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-blue-400 mb-2 ml-1">Property
+                    Title</label>
+                <input type="text" id="title" placeholder="e.g. Modern Penthouse with City View" required
+                    class="w-full p-4 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-blue-500 transition-all font-medium">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-blue-400 ml-1">Asking
+                            Price (₹)</label>
+                        <div id="aiPriceBadge"
+                            class="hidden glass-container px-3 py-1 rounded-lg border-blue-500/50 flex items-center gap-2 ai-pulse">
+                            <i class="fas fa-robot text-blue-400 text-[10px]"></i>
+                            <span id="aiAverageText" class="text-[9px] font-black text-blue-200"></span>
+                        </div>
+                    </div>
+                    <input type="number" id="price" placeholder="e.g. 8500000" required
+                        class="w-full p-4 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-blue-500 transition-all font-bold text-lg">
+                    <p id="aiWarning"
+                        class="hidden text-[10px] font-bold text-red-500 mt-2 ml-1 italic items-center gap-1">
+                        <i class="fas fa-exclamation-circle"></i> Pricing is 20% above market average for this area.
+                    </p>
+                </div>
+
+                <div class="relative">
+                    <label
+                        class="block text-[10px] font-black uppercase tracking-[0.2em] text-blue-400 mb-2 ml-1">Configuration
+                        (BHK)</label>
+                    <select id="bhk"
+                        class="w-full p-4 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-blue-500 transition-all appearance-none cursor-pointer font-bold">
+                        <option value="1 BHK" class="bg-[#0A0D14]">1 BHK</option>
+                        <option value="2 BHK" class="bg-[#0A0D14]">2 BHK</option>
+                        <option value="3 BHK" class="bg-[#0A0D14]">3 BHK</option>
+                        <option value="4+ BHK" class="bg-[#0A0D14]">4+ BHK</option>
+                    </select>
+                    <i class="fas fa-chevron-down absolute right-5 top-[2.8rem] text-gray-500"></i>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-blue-400 mb-2 ml-1">Location
+                    / City</label>
+                <div class="relative">
+                    <i class="fas fa-location-dot absolute left-5 top-1/2 -translate-y-1/2 text-blue-500"></i>
+                    <input type="text" id="location" placeholder="e.g. Bengaluru, Karnataka" required
+                        class="w-full p-4 pl-12 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-blue-500 transition-all font-medium">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-black uppercase tracking-[0.2em] text-blue-400 mb-2 ml-1">Photo
+                    Reference URL</label>
+                <div class="relative">
+                    <i class="fas fa-link absolute left-5 top-1/2 -translate-y-1/2 text-blue-500"></i>
+                    <input type="url" id="image" placeholder="Paste high-quality image link" required
+                        class="w-full p-4 pl-12 bg-white/5 border border-white/10 rounded-2xl outline-none focus:border-blue-500 transition-all font-medium">
+                </div>
+            </div>
+
+            <button type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-500 text-white py-5 rounded-2xl font-black text-sm tracking-[0.3em] uppercase shadow-lg shadow-blue-600/20 transition-all active:scale-95 flex items-center justify-center gap-3">
+                <i class="fas fa-cloud-upload-alt"></i> PUBLISH LISTING
+            </button>
+        </form>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const typeInput = document.getElementById('type');
+            const bhkInput = document.getElementById('bhk');
+            const locInput = document.getElementById('location');
+            const priceInput = document.getElementById('price');
+            const badge = document.getElementById('aiPriceBadge');
+            const avgText = document.getElementById('aiAverageText');
+            const warningText = document.getElementById('aiWarning');
+
+            let currentAverage = 0;
+            let debounceTimer;
+
+            // Trigger AI whenever Location or BHK changes
+            [typeInput, bhkInput, locInput].forEach(el => {
+                el.addEventListener('input', () => {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(runAIEstimator, 800);
+                });
+            });
+
+            priceInput.addEventListener('input', runPriceValidation);
+
+            async function runAIEstimator() {
+                const category = typeInput.value;
+                const bhkNum = bhkInput.value;
+                const city = locInput.value.trim().toLowerCase();
+
+                if (city.length < 3) return;
+
+                try {
+                    const db = firebase.firestore();
+                    const snapshot = await db.collection("properties").get();
+
+                    let total = 0;
+                    let count = 0;
+
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        // Matching logic
+                        if (data.type === category &&
+                            data.bhk === bhkNum &&
+                            data.location.toLowerCase().includes(city)) {
+                            total += Number(data.price);
+                            count++;
+                        }
+                    });
+
+                    if (count > 0) {
+                        currentAverage = Math.round(total / count);
+                        avgText.innerText = `MARKET AVG: ₹${currentAverage.toLocaleString('en-IN')}`;
+                        badge.classList.remove('hidden');
+                        badge.classList.add('flex');
+                    } else {
+                        badge.classList.add('hidden');
+                        currentAverage = 0;
+                    }
+                    runPriceValidation();
+                } catch (err) {
+                    console.error("AI Assistant Error:", err);
+                }
+            }
+
+            function runPriceValidation() {
+                const userPrice = Number(priceInput.value);
+                if (currentAverage > 0 && userPrice > (currentAverage * 1.20)) {
+                    warningText.classList.remove('hidden');
+                    priceInput.classList.add('border-red-500/50');
+                } else {
+                    warningText.classList.add('hidden');
+                    priceInput.classList.remove('border-red-500/50');
+                }
+            }
+        });
+    </script>
+    <script src="app.js"></script>
+</body>
+
+</html>
